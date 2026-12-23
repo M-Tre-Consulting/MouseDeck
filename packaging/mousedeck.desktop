@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=MouseDeck
+GenericName=Mouse Remapper
+GenericName[it]=Rimappatore per mouse
+Comment=Remap mouse buttons and gestures
+Comment[it]=Rimappa pulsanti e gesti del mouse
+Exec=mousedeck %U
+Icon=mousedeck
+Terminal=false
+Categories=Utility;Settings;HardwareSettings;
+Keywords[it]=mouse;pulsanti;tasti;gesti;rimappare;scorciatoie;
+Keywords=mouse;remapper;sculpt;comfort;touch;strip;bluetooth;uinput;
+StartupNotify=true
+StartupWMClass=mousedeck
+Actions=Settings;
+
+[Desktop Action Settings]
+Name=Open MouseDeck
+Name[it]=Apri MouseDeck
+Exec=mousedeck

@@ -1,6 +1,6 @@
 # MouseDeck 🖱️⚡
-> **Universal Linux Mouse Dashboard & Gesture Remapper (Specialized Drivers for Logitech G502 X, MX Anywhere 2S / 3 & Microsoft Sculpt Comfort Mouse)**  
-> Built with **Rust**, **Tauri 2.0**, **React**, **TailwindCSS**, and **Linux evdev/uinput**. Native support for **Wayland** (Hyprland, Sway, GNOME, KDE) and **X11**.
+> **Universal Linux Mouse Dashboard & Gesture Remapper (Logitech G502 X, MX Master 3, MX Anywhere 2S / 3 & Microsoft Sculpt Comfort Mouse)**  
+> Built with **Rust**, **[Slint](https://slint.dev)**, and **Linux evdev/uinput**. A single native binary: no WebKit, GTK or Node.js. Native support for **Wayland** (Hyprland, Sway, GNOME, KDE) and **X11**.
 
 ---
 
@@ -8,21 +8,22 @@
 
 **MouseDeck** is a modern Linux desktop utility designed to monitor, configure, and remap advanced pointing devices.
 - **Logitech G502 X Lightspeed / PLUS:** Native low-latency Linux driver for LIGHTSPEED 2.4GHz wireless and USB wired connections. Program the G6 Sniper (DPI Shift) paddle, G4/G5 thumb keys, G7/G8 index wing buttons, G9 profile button, and dual-mode 4-way tilt scroll wheel with live telemetry and battery gauge.
-- **Logitech MX Anywhere 2S & MX Anywhere 3 / 3S:** Native driver for compact mobile mice across Bluetooth Low Energy, Unifying Receiver, and Logi Bolt. Program thumb buttons (Forward / Back), MagSpeed / freewheel scroll wheel, and 4-way horizontal tilt with battery telemetry and profile presets.
+- **Logitech MX Anywhere 2S & MX Anywhere 3 / 3S:** Program the thumb buttons (Forward / Back), wheel click, and horizontal scroll, over Bluetooth Low Energy or the Unifying receiver.
+- **Logitech MX Master 3 / 3S:** Program the thumb buttons (Forward / Back), side thumb wheel, and wheel click. The gesture and SmartShift buttons are not supported.
 - **Microsoft Sculpt Comfort Mouse:** Low-latency driver for the signature capacitive blue touch strip (Windows button), intercepting and canceling hardcoded OS chords.
 
-Powered by a modular **`DeviceDriver` architecture**, MouseDeck provides dedicated, low-latency drivers while laying the groundwork to support any mouse with custom gesture strips, tilt wheels, or extra thumb keys.
+Every mouse is described by a plain **TOML file**: add a new one, or change an existing one, by editing a file in `~/.config/mousedeck/devices/`. No recompiling, no restart. See [docs/DEVICES.md](docs/DEVICES.md) ([italiano](docs/DEVICES.it.md)).
 
 ### Key Features:
 - **Zero-Latency Rust Engine:** Grabs hardware input events directly via `evdev` (`EVIOCGRAB`), cancels original OS chords, and emulates custom shortcuts, mouse clicks, media controls, or shell commands through `/dev/uinput`.
 - **Zero Interference with Laptop/Desktop Keyboards:** The mouse exposes three distinct input nodes (`pointer`, `consumer control`, and `virtual keyboard`). MouseDeck captures **only** the mouse keyboard node, leaving your physical typing keyboard 100% untouched.
-- **Background Execution & System Tray:** Closing the main window cleanly minimizes MouseDeck to the system tray (`libappindicator`). Your gesture remappings continue running uninterrupted in the background.
+- **Background Execution & System Tray:** Closing the main window cleanly minimizes MouseDeck to the system tray (StatusNotifierItem). Your gesture remappings continue running uninterrupted in the background.
 - **Autostart at Boot:** One-click toggle in Settings to register MouseDeck with the XDG Autostart specification (`~/.config/autostart/mousedeck.desktop`). Launches silently minimized to the tray at user login.
 - **Native Polkit Privilege Escalation:** Hardware permission setup is completely integrated into the app. When requesting udev permissions, the native desktop Polkit authentication dialog prompts for the administrator password—no terminal, no bash scripting required.
 - **Automatic Snapshot Backup & 1-Click Rollback:** Prior to writing udev rules, MouseDeck saves an atomic snapshot of any pre-existing system state. If you ever uninstall or want to revert, a single click restores your pristine system configuration.
 - **Multi-Source Battery Telemetry:** Queries BlueZ D-Bus, UPower, and sysfs to display battery status, connection signal, MAC address, and host adapter info. Handles modern BLE rechargeable mice (0–100% gauge) as well as classic BT 3.0 AA alkaline mice.
-- **Minimalist Desktop Aesthetic:** Dark graphite interface inspired by native macOS Settings, Raycast, and Linear, complete with dynamic keycap visualizers and grouped settings tables.
-- **Live Event Workbench:** An interactive SVG vector diagram of the mouse that lights up in real-time as you swipe or press the touch strip.
+- **Fluent-Style Interface:** Light and dark themes that follow the system, in Italian and English.
+- **Live Test:** A drawing of your mouse whose controls light up as you press them, with an event history.
 - **Fail-Safe Cursor Protection:** Exclusive grabbing (`EVIOCGRAB`) is activated only if `/dev/uinput` is writable and verified. If permissions are missing, MouseDeck defaults to passive monitor mode without grabbing, ensuring that your physical mouse pointer never freezes.
 
 ---
@@ -33,10 +34,13 @@ Powered by a modular **`DeviceDriver` architecture**, MouseDeck provides dedicat
 | :--- | :--- | :--- | :--- | :--- |
 | **Logitech G502 X Lightspeed / PLUS** | LIGHTSPEED 2.4 GHz & USB-C Wired | • G6 Sniper (DPI Shift paddle)<br>• G4 / G5 (Thumb side buttons)<br>• G7 / G8 (Index wing DPI adjustment)<br>• G9 (Profile / top button)<br>• Center wheel click & 4-way tilt (L/R) | ✅ Live percentage (UPower / sysfs hidpp) | **100% Supported** (Native driver) |
 | **Logitech G502 HERO / Lightspeed** | LIGHTSPEED 2.4 GHz & USB Wired | • G6 Sniper (DPI Shift)<br>• G4 / G5 Thumb buttons<br>• G7 / G8 Index DPI buttons<br>• G9 Profile button<br>• Center wheel click & 4-way tilt | ✅ Battery / Status via UPower | **100% Supported** (Compatible) |
-| **Logitech MX Anywhere 2S** | Bluetooth LE & Unifying Receiver (2.4 GHz) | • Thumb side buttons (Forward / Back)<br>• Center wheel click<br>• 4-way horizontal tilt wheel (L/R) | ✅ Live percentage (UPower / sysfs / D-Bus) | **100% Supported** (Native driver) |
-| **Logitech MX Anywhere 3 / 3S** | Bluetooth LE & Logi Bolt / Unifying Receiver | • Thumb side buttons (Forward / Back)<br>• MagSpeed center wheel click<br>• 4-way horizontal tilt wheel (L/R) | ✅ Live percentage (UPower / sysfs / D-Bus) | **100% Supported** (Native driver) |
+| **Logitech MX Anywhere 2S** | Bluetooth LE & Unifying Receiver (2.4 GHz) | • Thumb side buttons (Forward / Back)<br>• Middle click<br>• Horizontal tilt wheel (L/R) | ✅ Live percentage (UPower / sysfs / D-Bus) | **Supported** |
+| **Logitech MX Anywhere 3 / 3S** | Bluetooth LE & Unifying Receiver (Logi Bolt: see note) | • Thumb side buttons (Forward / Back)<br>• MagSpeed wheel click<br>• Horizontal scroll (hold a side button and scroll) | ✅ Live percentage (UPower / sysfs / D-Bus) | **Supported** |
+| **Logitech MX Master 3 / 3S** | Bluetooth LE & Unifying Receiver (Logi Bolt: see note) | • Thumb side buttons (Forward / Back)<br>• Side thumb wheel (L/R)<br>• MagSpeed wheel click | ✅ Live percentage (UPower / sysfs / D-Bus) | **Supported** (not yet tested on hardware) |
 | **Microsoft Sculpt Comfort Mouse** | Bluetooth 3.0 / Classic BT | • Blue capacitive touch strip (Swipe Up / Down)<br>• Windows button click (Capacitive tap)<br>• Center wheel click & horizontal tilt | ✅ Voltage / Status via BlueZ D-Bus | **100% Supported** (Native driver) |
-| **Generic Multi-Button Mice** | USB / 2.4 GHz / Bluetooth | • Center wheel click<br>• Standard side buttons (`BTN_SIDE`, `BTN_EXTRA`) | ℹ️ Generic UPower (if supported by kernel) | 🧪 Basic Support |
+| **Any other mouse** | Any | Whatever you describe in a [device file](docs/DEVICES.md) | ℹ️ If reported by the kernel, UPower or BlueZ | 🧩 Via TOML file |
+
+> **Logi Bolt note:** if the kernel lists the receiver only as "Logitech USB Receiver", the mouse behind it cannot be identified automatically. Copy the device file and add the receiver's name or ID to `[match]`.
 
 ### 🖥️ Display Server & Desktop Environment Compatibility
 
@@ -55,7 +59,7 @@ Powered by a modular **`DeviceDriver` architecture**, MouseDeck provides dedicat
 - **Operating System:** Linux (Arch Linux, Omarchy, Fedora, Ubuntu, Debian, openSUSE, etc.)
 - **Display Server:** Wayland (Hyprland, Sway, GNOME, KDE Plasma) or X11
 - **Kernel:** Linux with `uinput` module enabled (standard on all modern Linux distros)
-- **Build Tools:** Node.js (v18+) and Rust toolchain (Cargo 1.80+)
+- **Build Tools:** Rust 1.95+, `pkg-config` and the fontconfig headers (`libfontconfig-dev` / `fontconfig-devel`)
 
 ---
 
@@ -66,10 +70,10 @@ On Linux, user-space applications require `uaccess` udev tags on device nodes to
 MouseDeck automates this entire flow:
 1. **Within the App (Recommended):**
    - If permissions are missing, a prominent banner appears on launch.
-   - Click **"Configure with Backup"** (or open the **System** tab).
+   - Click **"Set up"** (also available in **Settings**).
    - Your desktop environment prompts for your admin password via native Polkit (`pkexec`).
    - MouseDeck creates a backup snapshot in `~/.config/mousedeck/backup/manifest.json`, writes `/etc/udev/rules.d/70-mousedeck.rules`, loads `uinput`, and reloads `udevadm`.
-   - To clean up and uninstall, click **"Restore & Uninstall"** in the Settings tab to revert all system modifications.
+   - To clean up and uninstall, click **"Remove"** in Settings to revert all system modifications.
 2. **Headless / CLI Mode:**
    ```bash
    # Install udev rules and create a backup snapshot
@@ -77,60 +81,42 @@ MouseDeck automates this entire flow:
 
    # Revert changes and restore original system state
    pkexec mousedeck --restore-permissions <username>
+
+   # Validate device files / print the generated udev rules
+   mousedeck --check-devices
+   mousedeck --print-udev-rules
    ```
 
 ---
 
 ## 🏃 Running and Building
 
-### Development Mode:
 ```bash
-npm run tauri dev
+./run.sh                 # build and run
+cargo build --release    # target/release/mousedeck
+cargo test
 ```
-
-### Production Build:
-```bash
-npm run build
-cd src-tauri && cargo build --release
-```
-The optimized binary will be placed in `src-tauri/target/release/mousedeck` (or `tauri-app`).
 
 ---
 
-## 📦 Multi-Distro Packaging & CI/CD
+## 📦 Packages
 
-MouseDeck provides native packaging for major Linux distributions as well as a universal AppImage.
+### Release build
 
-### Automated CI/CD Releases (GitHub Actions)
-Every time a version tag is pushed (e.g. `git tag v1.0.0 && git push origin v1.0.0`), the automated GitHub Actions pipeline compiles and publishes release assets:
-- **Arch Linux / Omarchy / Manjaro / EndeavourOS:** `.pkg.tar.zst` (built in native Arch container with `makepkg`)
-- **Ubuntu / Debian / Pop!_OS / Linux Mint:** `.deb`
-- **Fedora / openSUSE / RHEL:** `.rpm`
-- **Universal Linux:** `.AppImage` (runs standalone on any modern Linux distro)
-- **Integrity verification:** `SHA256SUMS.txt` checksum manifest
-
----
-
-### Local Packaging
-
-#### Arch Linux (`.pkg.tar.zst`)
+Builds one binary and packages it as `.deb`, `.rpm`, `.pkg.tar.zst` and AppImage, plus `SHA256SUMS.txt`. Only `podman` or `docker` is required:
 ```bash
-# Build package with one command
-npm run package:arch
+# Output in dist/release/v1.1.0/
+bash scripts/build-release.sh 1.1.0
 
-# Install on Arch / Manjaro / EndeavourOS / Omarchy
-sudo pacman -U dist/mousedeck-*.pkg.tar.zst
+# Also create the tag and the GitHub release (requires gh and a clean, pushed tree)
+bash scripts/build-release.sh 1.1.0 --publish
 ```
+Pushing a `v*` tag runs the same script on GitHub Actions.
 
-#### Debian / Ubuntu (`.deb`) & Fedora / openSUSE (`.rpm`)
+### Arch Linux, without containers
 ```bash
-# Build deb, rpm, and AppImage bundles via Tauri CLI
-npm run tauri build
+bash scripts/build-arch-package.sh --install
 ```
-Built packages are located in `src-tauri/target/release/bundle/`:
-- `bundle/deb/mousedeck_*.deb`
-- `bundle/rpm/mousedeck-*.rpm`
-- `bundle/appimage/mousedeck_*.AppImage`
 
 ### What is included in all packages:
 - 🚀 `/usr/bin/mousedeck` (standalone, stripped, LTO-optimized binary)
@@ -154,7 +140,7 @@ When interacting with the blue side strip, the mouse hardware transmits:
 - **Swipe Down:** `LeftCtrl` + `LeftMeta` + `Tab`
 - **Windows Click:** `LeftMeta` (`KEY_LEFTMETA`) alone
 
-MouseDeck's sub-millisecond Rust state machine (`src-tauri/src/drivers/sculpt_comfort.rs`) intercepts these chord sequences, suppresses the raw OS keypresses, and instantly fires your configured action.
+MouseDeck's sub-millisecond Rust state machine (`src/drivers/remap.rs`, configured by `devices/microsoft_sculpt_comfort.toml`) intercepts these chord sequences, suppresses the raw OS keypresses, and instantly fires your configured action.
 
 ---
 
@@ -179,7 +165,7 @@ MouseDeck includes out-of-the-box profiles that can be loaded with one click:
   - **Swipe Down:** `Ctrl+Shift+Tab` (Previous Tab)
   - **Windows Click:** `Ctrl+t` (New Tab)
 
-All mappings are stored in JSON format in `~/.config/mousedeck/config.json`.
+Mappings chosen in the UI are stored in `~/.config/mousedeck/config.json` and override the defaults written in the device files.
 
 ---
 
@@ -187,35 +173,34 @@ All mappings are stored in JSON format in `~/.config/mousedeck/config.json`.
 
 ```
 mousedeck/
-├── package.json                # Frontend dependencies (React 19, Tailwind v4, Vite)
-├── vite.config.ts              # Vite bundle configuration
-├── src/                        # Frontend Application
-│   ├── App.tsx                 # Main layout & Tauri event listeners
-│   ├── types.ts                # TypeScript interface definitions
-│   └── components/
-│       ├── Sidebar.tsx         # Desktop sidebar navigation & battery badge
-│       ├── MouseDiagram.tsx    # Reactive vector mouse visualizer
-│       ├── ActionModal.tsx     # Custom shortcut / command configuration modal
-│       └── views/
-│           ├── DashboardView.tsx # Hardware overview, battery telemetry & specs
-│           ├── RemapView.tsx     # Gesture remapping & preset loader
-│           ├── LiveTestView.tsx  # Real-time event monitor workbench
-│           └── SettingsView.tsx  # Polkit permissions, Autostart & driver info
-└── src-tauri/                  # Native Rust Backend
-    ├── Cargo.toml              # Rust dependencies (tauri 2.0, evdev, zbus, chrono)
-    └── src/
-        ├── main.rs             # Application entrypoint & CLI helper dispatcher
-        ├── lib.rs              # Tauri command handlers & System Tray lifecycle
-        ├── config.rs           # Profile manager & JSON persistence
-        ├── autostart.rs        # XDG Autostart desktop entry manager
-        ├── permissions.rs      # Native Polkit escalation & udev snapshot engine
-        ├── bluetooth/          # BlueZ D-Bus, UPower & battery monitor
-        ├── drivers/            # Modular driver registry (DeviceDriver trait)
-        │   ├── trait_def.rs    # Pluggable driver interface
-        │   ├── sculpt_comfort.rs # Specialized driver for Microsoft Sculpt (045e:07a2)
-        │   ├── g502_x.rs       # Specialized driver for Logitech G502 X (046d:c547/4099)
-        │   └── mx_anywhere.rs  # Specialized driver for Logitech MX Anywhere 2S / 3 (046d:406a/4090)
-        └── engine/             # High-speed evdev loop & uinput virtual emitter
+├── devices/                # Bundled mouse definitions (*.toml)
+├── docs/                   # Device file format (English and Italian)
+├── ui/                     # Slint interface
+│   ├── main.slint          # Window, navigation and tray menu
+│   ├── pages.slint         # Overview, buttons, live test, settings
+│   ├── editor.slint        # Action editor and shortcut recorder
+│   ├── diagram.slint       # Mouse picture with its clickable controls
+│   ├── components.slint    # Fluent building blocks
+│   ├── globals.slint       # Theme, translations, state shared with Rust
+│   ├── mice/               # Mouse illustrations (original artwork)
+│   └── icons/              # Microsoft Fluent System Icons (MIT)
+├── src/
+│   ├── main.rs             # Entry point and CLI
+│   ├── ui.rs               # Connects the interface to the backend
+│   ├── i18n.rs             # Language of user-facing messages
+│   ├── config.rs           # Profiles and JSON persistence
+│   ├── autostart.rs        # XDG autostart entry
+│   ├── permissions.rs      # Polkit escalation, udev rules and backup
+│   ├── bluetooth/          # BlueZ, UPower and battery
+│   ├── drivers/            # File-driven mouse support
+│   │   ├── definition.rs   # TOML format and validation
+│   │   ├── registry.rs     # Bundled + user files, hot reload
+│   │   ├── nodes.rs        # Input node discovery
+│   │   ├── remap.rs        # evdev events -> controls
+│   │   └── udev.rs         # udev rules generated from the files
+│   └── engine/             # evdev loop and uinput emitter
+├── packaging/              # Desktop entry, icons, udev, Polkit, nFPM, PKGBUILD
+└── scripts/                # Release and packaging scripts
 ```
 
 ---
@@ -224,3 +209,4 @@ mousedeck/
 
 Released under the **MIT License**. Free to use, modify, and distribute on any Linux system.
 
+The interface uses Slint under its [Royalty-free license](https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md), and the [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) under the MIT License.

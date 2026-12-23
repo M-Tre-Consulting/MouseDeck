@@ -1,0 +1,122 @@
+# Logitech MX Master 3 / 3S. Format documented in docs/DEVICES.md
+#
+# The gesture button under the thumb and the SmartShift button are not listed:
+# they are not known to send standard evdev events. If `evtest` shows one on the
+# mouse node, just add a [[controls]] block here.
+id = "logitech_mx_master_3"
+name = "Logitech MX Master 3"
+diagram = "mx_master"
+
+[match]
+vendor = "046d"
+# 4082 = Unifying receiver, b023 = Bluetooth, b034 = 3S Bluetooth
+products = ["4082", "b023", "b034"]
+names = ["MX Master 3"]
+
+[info]
+sensor = "Logitech Darkfield (200 – 4.000 DPI, 3S: 8.000 DPI)"
+connection = "Bluetooth LE / Unifying / Logi Bolt"
+battery = { it = "Batteria ricaricabile Li-Po", en = "Rechargeable Li-Po battery" }
+
+# Groups shown on the "Buttons and gestures" page.
+[groups]
+thumb = { it = "Pollice (Tasti & Rotella Laterale)", en = "Thumb (buttons & side wheel)" }
+wheel = { it = "Rotella MagSpeed", en = "MagSpeed wheel" }
+
+# ---------------------------------------------------------------------------
+# Remappable controls
+# ---------------------------------------------------------------------------
+
+[[controls]]
+id = "forward"
+position = { x = 84, y = 181 }
+group = "thumb"
+icon = "arrow-right"
+name = { it = "Pulsante Laterale Avanti", en = "Side Forward Button" }
+description = { it = "Tasto pollice superiore (default: Cronologia Avanti)", en = "Upper thumb button (default: Browser Forward)" }
+buttons = ["BTN_EXTRA"]
+action = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti Browser / App", en = "Forward (Browser / App)" } }
+
+[[controls]]
+id = "back"
+position = { x = 92, y = 209 }
+group = "thumb"
+icon = "arrow-left"
+name = { it = "Pulsante Laterale Indietro", en = "Side Back Button" }
+description = { it = "Tasto pollice inferiore (default: Cronologia Indietro)", en = "Lower thumb button (default: Browser Back)" }
+buttons = ["BTN_SIDE"]
+action = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro Browser / App", en = "Back (Browser / App)" } }
+
+[[controls]]
+id = "thumb_wheel_left"
+position = { x = 58, y = 134 }
+group = "thumb"
+icon = "arrow-left"
+name = { it = "Rotella Pollice a Sinistra", en = "Thumb Wheel Left" }
+description = { it = "Rotazione della rotella laterale", en = "Turning the side thumb wheel" }
+horizontal_wheel = "left"
+action = { type = "passthrough", value = "", name = { it = "Scroll Orizzontale", en = "Horizontal Scroll" } }
+
+[[controls]]
+id = "thumb_wheel_right"
+position = { x = 58, y = 163 }
+group = "thumb"
+icon = "arrow-right"
+name = { it = "Rotella Pollice a Destra", en = "Thumb Wheel Right" }
+description = { it = "Rotazione della rotella laterale", en = "Turning the side thumb wheel" }
+horizontal_wheel = "right"
+action = { type = "passthrough", value = "", name = { it = "Scroll Orizzontale", en = "Horizontal Scroll" } }
+
+[[controls]]
+id = "middle_click"
+position = { x = 142, y = 70 }
+group = "wheel"
+icon = "mouse"
+name = { it = "Click Rotellina Centrale", en = "Middle Wheel Click" }
+description = { it = "Pulsante 3 centrale della rotella", en = "Scroll wheel center click (Button 3)" }
+buttons = ["BTN_MIDDLE"]
+action = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+# ---------------------------------------------------------------------------
+# One-click presets
+# ---------------------------------------------------------------------------
+
+[[presets]]
+id = "desktop_navigation"
+label = { it = "Navigazione Desktop & Workspace", en = "Desktop & Workspace Navigation" }
+[presets.actions]
+back = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro", en = "Back" } }
+forward = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti", en = "Forward" } }
+thumb_wheel_left = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+thumb_wheel_right = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+middle_click = { type = "key_combo", value = "Super", name = { it = "Panoramica / Launcher", en = "Overview / Launcher" } }
+
+[[presets]]
+id = "productivity"
+label = { it = "Produttività & Appunti", en = "Productivity & Clipboard" }
+[presets.actions]
+back = { type = "key_combo", value = "Ctrl+c", name = { it = "Copia", en = "Copy" } }
+forward = { type = "key_combo", value = "Ctrl+v", name = { it = "Incolla", en = "Paste" } }
+thumb_wheel_left = { type = "key_combo", value = "Ctrl+z", name = { it = "Annulla", en = "Undo" } }
+thumb_wheel_right = { type = "key_combo", value = "Ctrl+y", name = { it = "Ripristina", en = "Redo" } }
+middle_click = { type = "key_combo", value = "Super+Space", name = { it = "Ricerca Rapida", en = "Quick Search" } }
+
+[[presets]]
+id = "multimedia"
+label = { it = "Controlli Multimediali", en = "Media & Volume Controls" }
+[presets.actions]
+back = { type = "media", value = "PreviousTrack", name = { it = "Traccia Precedente", en = "Previous Track" } }
+forward = { type = "media", value = "NextTrack", name = { it = "Traccia Successiva", en = "Next Track" } }
+thumb_wheel_left = { type = "media", value = "VolumeDown", name = { it = "Volume Giù", en = "Volume Down" } }
+thumb_wheel_right = { type = "media", value = "VolumeUp", name = { it = "Volume Su", en = "Volume Up" } }
+middle_click = { type = "media", value = "PlayPause", name = { it = "Play / Pausa", en = "Play / Pause" } }
+
+[[presets]]
+id = "browser"
+label = { it = "Navigazione Web & Schede", en = "Web & Tab Navigation" }
+[presets.actions]
+back = { type = "key_combo", value = "Alt+Left", name = { it = "Pagina Indietro", en = "Previous Page" } }
+forward = { type = "key_combo", value = "Alt+Right", name = { it = "Pagina Avanti", en = "Next Page" } }
+thumb_wheel_left = { type = "key_combo", value = "Ctrl+Shift+Tab", name = { it = "Scheda Precedente", en = "Previous Tab" } }
+thumb_wheel_right = { type = "key_combo", value = "Ctrl+Tab", name = { it = "Scheda Successiva", en = "Next Tab" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }

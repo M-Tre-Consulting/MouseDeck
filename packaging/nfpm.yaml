@@ -1,0 +1,42 @@
+# .deb, .rpm and .pkg.tar.zst packages (see scripts/release/package.sh)
+name: mousedeck
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: "1"
+section: utils
+maintainer: M-Tre Consulting <noreply@github.com>
+description: Linux mouse dashboard and remapper
+homepage: https://github.com/M-Tre-Consulting/MouseDeck
+license: MIT
+
+overrides:
+  deb:
+    depends: [libc6, libgcc-s1, libfontconfig1, libxkbcommon0, libgl1, libegl1]
+    recommends: [bluez, upower, "policykit-1 | pkexec", xdg-utils]
+  rpm:
+    depends: [glibc, libgcc, fontconfig, libxkbcommon, libglvnd-glx, libglvnd-egl]
+    recommends: [bluez, upower, polkit, xdg-utils]
+  archlinux:
+    depends: [glibc, gcc-libs, fontconfig, libxkbcommon, libglvnd, polkit]
+
+contents:
+  - src: /stage/mousedeck
+    dst: /usr/bin/mousedeck
+    file_info: { mode: 0755 }
+  - { src: packaging/mousedeck.desktop, dst: /usr/share/applications/mousedeck.desktop }
+  - { src: packaging/io.github.mousedeck.policy, dst: /usr/share/polkit-1/actions/io.github.mousedeck.policy }
+  - { src: packaging/70-mousedeck.rules, dst: /usr/lib/udev/rules.d/70-mousedeck.rules }
+  - { src: packaging/mousedeck-uinput.conf, dst: /usr/lib/modules-load.d/mousedeck-uinput.conf }
+  - { src: README.md, dst: /usr/share/doc/mousedeck/README.md }
+  - { src: docs/DEVICES.md, dst: /usr/share/doc/mousedeck/DEVICES.md }
+  - { src: docs/DEVICES.it.md, dst: /usr/share/doc/mousedeck/DEVICES.it.md }
+  - { src: ui/icons/LICENSE, dst: /usr/share/doc/mousedeck/LICENSE.fluent-icons }
+  - { src: packaging/icons/mousedeck_16.png, dst: /usr/share/icons/hicolor/16x16/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_24.png, dst: /usr/share/icons/hicolor/24x24/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_32.png, dst: /usr/share/icons/hicolor/32x32/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_48.png, dst: /usr/share/icons/hicolor/48x48/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_64.png, dst: /usr/share/icons/hicolor/64x64/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_128.png, dst: /usr/share/icons/hicolor/128x128/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_256.png, dst: /usr/share/icons/hicolor/256x256/apps/mousedeck.png }
+  - { src: packaging/icons/mousedeck_512.png, dst: /usr/share/icons/hicolor/512x512/apps/mousedeck.png }

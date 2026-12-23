@@ -1,0 +1,350 @@
+// Mattoni in stile Fluent usati da tutte le pagine.
+import { ScrollView } from "std-widgets.slint";
+import { App, ControlRow, Theme } from "globals.slint";
+
+export component Icon inherits Image {
+    in property <length> size: 20px;
+    width: size;
+    height: size;
+    colorize: Theme.text;
+}
+
+export component Caption inherits Text {
+    font-size: 12px;
+    color: Theme.text-secondary;
+    wrap: word-wrap;
+}
+
+export component Body inherits Text {
+    font-size: 14px;
+    color: Theme.text;
+    wrap: word-wrap;
+}
+
+export component SectionTitle inherits Text {
+    font-size: 14px;
+    font-weight: 600;
+    color: Theme.text;
+}
+
+/// Pagina con titolo e contenuto scorrevole.
+export component Page inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    padding-top: 28px;
+    spacing: 16px;
+
+    HorizontalLayout {
+        padding-left: 36px;
+        padding-right: 36px;
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: root.title;
+                font-size: 28px;
+                font-weight: 600;
+                color: Theme.text;
+                accessible-role: text;
+            }
+            if root.subtitle != "": Caption { text: root.subtitle; font-size: 14px; }
+        }
+    }
+
+    scroll := ScrollView {
+        vertical-stretch: 1;
+        content-width: self.visible-width;
+        content-height: content.preferred-height;
+        horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+        content := VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-bottom: 32px;
+            spacing: 8px;
+            alignment: start;
+            @children
+        }
+    }
+}
+
+export component Card inherits Rectangle {
+    background: Theme.card;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.stroke;
+}
+
+/// Riga di impostazioni: icona, testi e controllo a destra.
+export component SettingsCard inherits Card {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> description;
+
+    HorizontalLayout {
+        padding: 16px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            Icon { source: root.icon; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Body { text: root.title; }
+            if root.description != "": Caption { text: root.description; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            @children
+        }
+    }
+}
+
+export component StatusBadge inherits Rectangle {
+    in property <string> text;
+    in property <bool> ok;
+    in property <bool> neutral;
+    property <color> tone: neutral ? Theme.text-secondary : ok ? Theme.success : Theme.caution;
+    height: 24px;
+    border-radius: 12px;
+    background: neutral ? Theme.subtle-active : ok ? Theme.success-bg : Theme.caution-bg;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: root.tone; }
+        }
+        Text { text: root.text; font-size: 12px; color: root.tone; vertical-alignment: center; }
+    }
+}
+
+export enum Severity { info, success, caution, critical }
+
+/// Avviso con icona, testo ed eventuali pulsanti.
+export component InfoBar inherits Rectangle {
+    in property <Severity> severity;
+    in property <string> title;
+    in property <string> message;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    background: severity == Severity.success ? Theme.success-bg
+        : severity == Severity.caution ? Theme.caution-bg
+        : severity == Severity.critical ? Theme.critical-bg : Theme.card;
+
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.severity == Severity.success ? @image-url("icons/success.svg")
+                    : root.severity == Severity.caution ? @image-url("icons/warning.svg")
+                    : root.severity == Severity.critical ? @image-url("icons/error.svg")
+                    : @image-url("icons/info.svg");
+                colorize: root.severity == Severity.success ? Theme.success
+                    : root.severity == Severity.caution ? Theme.caution
+                    : root.severity == Severity.critical ? Theme.critical : Theme.accent;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            if root.title != "": Body { text: root.title; font-weight: 600; }
+            if root.message != "": Body { text: root.message; font-size: 13px; }
+        }
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 8px;
+            @children
+        }
+    }
+}
+
+export component KeyCap inherits Rectangle {
+    in property <string> text;
+    height: 26px;
+    min-width: 28px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    background: Theme.subtle-active;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        Text {
+            text: root.text;
+            font-size: 12px;
+            color: Theme.text;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// Azione assegnata: tasti separati per le scorciatoie, testo per il resto.
+export component ActionLabel inherits HorizontalLayout {
+    in property <ControlRow> control;
+    spacing: 4px;
+    for key in control.keys: KeyCap { text: key; }
+    if control.keys.length == 0: Text {
+        text: control.action-name != "" ? control.action-name : control.action-value;
+        color: Theme.text-secondary;
+        font-size: 13px;
+        vertical-alignment: center;
+        overflow: elide;
+        max-width: 260px;
+    }
+}
+
+/// Riga cliccabile di un controllo rimappabile.
+export component ControlCard inherits Card {
+    in property <ControlRow> control;
+    callback clicked <=> touch.clicked;
+    property <bool> lit: touch.has-hover || App.hovered-control == control.id;
+
+    background: lit ? Theme.card-hover : Theme.card;
+    animate background { duration: Theme.fast; }
+    accessible-role: button;
+    accessible-label: control.name;
+    accessible-action-default => { touch.clicked(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => {
+            if (self.has-hover) {
+                App.hovered-control = root.control.id;
+            } else if (App.hovered-control == root.control.id) {
+                App.hovered-control = "";
+            }
+        }
+    }
+
+    HorizontalLayout {
+        padding: 16px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            icon := Icon { colorize: root.lit ? Theme.accent : Theme.text; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Body { text: root.control.name; }
+            if root.control.description != "": Caption { text: root.control.description; }
+        }
+        VerticalLayout {
+            alignment: center;
+            ActionLabel { control: root.control; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon { size: 16px; source: @image-url("icons/chevron-right.svg"); colorize: Theme.text-tertiary; }
+        }
+    }
+
+    in property <image> icon-source <=> icon.source;
+}
+
+/// Voce della barra di navigazione, con l'indicatore laterale Fluent.
+export component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> text;
+    in property <int> page;
+    property <bool> selected: App.page == page;
+
+    height: 40px;
+    border-radius: 5px;
+    background: touch.pressed ? Theme.subtle-hover
+        : selected || touch.has-hover || focus.has-focus ? Theme.subtle-active : transparent;
+    animate background { duration: Theme.fast; }
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: selected;
+    accessible-action-default => { App.page = root.page; }
+
+    touch := TouchArea { clicked => { App.page = root.page; } }
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) {
+                App.page = root.page;
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    Rectangle {
+        x: 0;
+        width: 3px;
+        height: root.selected ? 18px : 0px;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        animate height { duration: Theme.normal; easing: ease-out; }
+    }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 12px;
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            Icon { source: root.icon; colorize: root.selected ? Theme.accent : Theme.text; }
+        }
+        Text {
+            text: root.text;
+            font-size: 14px;
+            color: Theme.text;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+/// Riquadro selezionabile (media, pulsanti del mouse, scorciatoie rapide).
+export component Tile inherits Rectangle {
+    in property <string> text;
+    in property <string> detail;
+    in property <bool> selected;
+    callback clicked <=> touch.clicked;
+
+    min-height: detail == "" ? 32px : 52px;
+    border-radius: 4px;
+    border-width: selected ? 2px : 1px;
+    border-color: selected ? Theme.accent : Theme.stroke;
+    background: touch.has-hover || focus.has-focus ? Theme.subtle-active : Theme.subtle-hover;
+    animate background { duration: Theme.fast; }
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+
+    touch := TouchArea { mouse-cursor: pointer; }
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    VerticalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
+        spacing: 2px;
+        Text { text: root.text; font-size: 13px; color: Theme.text; overflow: elide; }
+        if root.detail != "": Text { text: root.detail; font-size: 12px; color: Theme.text-secondary; overflow: elide; }
+    }
+}

@@ -1,0 +1,176 @@
+# Logitech G502 X and the G502 family. Format documented in docs/DEVICES.md
+id = "logitech_g502_x"
+name = "Logitech G502 X Lightspeed"
+diagram = "g502"
+
+[match]
+vendor = "046d"
+# c547 = LIGHTSPEED receiver, the others are the mice themselves
+products = ["c547", "4099", "c099", "c08b"]
+names = ["G502"]
+
+[info]
+sensor = "Logitech HERO 25K (100 – 25.600 DPI)"
+switches = "Lightforce Hybrid Optical-Mechanical"
+connection = "LIGHTSPEED Wireless 2.4GHz / USB"
+battery = { it = "Batteria ricaricabile Li-Po", en = "Rechargeable Li-Po battery" }
+
+# Groups shown on the "Buttons and gestures" page.
+[groups]
+thumb = { it = "Tasti Pollice (G4 / G5 / G6)", en = "Thumb buttons (G4 / G5 / G6)" }
+index = { it = "Tasti Indice & Profilo (G7 / G8 / G9)", en = "Index & profile buttons (G7 / G8 / G9)" }
+wheel = { it = "Rotellina & Inclinazione (4 Direzioni)", en = "Scroll wheel & tilt (4 directions)" }
+
+# ---------------------------------------------------------------------------
+# Remappable controls (keys 280-287 have no evdev name)
+# ---------------------------------------------------------------------------
+
+[[controls]]
+id = "g6_sniper"
+position = { x = 36, y = 167 }
+group = "thumb"
+icon = "crosshair"
+name = { it = "Tasto Sniper (G6 - DPI Shift)", en = "Sniper Button (G6 - DPI Shift)" }
+description = { it = "Pulsante frontale a paletta sul poggia-pollice", en = "Front thumb paddle button on thumb rest" }
+buttons = ["280", "286", "KEY_PROG1"]
+action = { type = "key_combo", value = "Ctrl+Shift+M", name = { it = "Tasto Sniper / Muto Microfono", en = "Sniper / Mute Microphone" } }
+
+[[controls]]
+id = "g4_back"
+position = { x = 68, y = 185 }
+group = "thumb"
+icon = "arrow-left"
+name = { it = "Pulsante Laterale Indietro (G4)", en = "Side Back Button (G4)" }
+description = { it = "Tasto pollice inferiore (default: Indietro)", en = "Lower thumb button (default: Browser Back)" }
+buttons = ["BTN_SIDE"]
+action = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro Browser / App", en = "Back (Browser / App)" } }
+
+[[controls]]
+id = "g5_forward"
+position = { x = 62, y = 154 }
+group = "thumb"
+icon = "arrow-right"
+name = { it = "Pulsante Laterale Avanti (G5)", en = "Side Forward Button (G5)" }
+description = { it = "Tasto pollice superiore (default: Avanti)", en = "Upper thumb button (default: Browser Forward)" }
+buttons = ["BTN_EXTRA"]
+action = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti Browser / App", en = "Forward (Browser / App)" } }
+
+[[controls]]
+id = "g8_dpi_up"
+position = { x = 62, y = 52 }
+group = "index"
+icon = "arrow-up"
+name = { it = "Pulsante Indice Superiore (G8)", en = "Upper Index Button (G8)" }
+description = { it = "Tasto affiancato al click sinistro in alto (DPI Su)", en = "Top button alongside left click (DPI Up / Volume)" }
+buttons = ["BTN_FORWARD", "282", "KEY_VOLUMEUP"]
+action = { type = "media", value = "VolumeUp", name = { it = "Volume Su", en = "Volume Up" } }
+
+[[controls]]
+id = "g7_dpi_down"
+position = { x = 57, y = 92 }
+group = "index"
+icon = "arrow-down"
+name = { it = "Pulsante Indice Inferiore (G7)", en = "Lower Index Button (G7)" }
+description = { it = "Tasto affiancato al click sinistro in basso (DPI Giù)", en = "Bottom button alongside left click (DPI Down / Volume)" }
+buttons = ["BTN_BACK", "281", "KEY_VOLUMEDOWN"]
+action = { type = "media", value = "VolumeDown", name = { it = "Volume Giù", en = "Volume Down" } }
+
+[[controls]]
+id = "g9_profile"
+position = { x = 134, y = 136 }
+group = "index"
+icon = "sliders"
+name = { it = "Pulsante Profilo / Extra (G9)", en = "Profile Button (G9)" }
+description = { it = "Tasto centrale dietro la levetta di sblocco rotellina", en = "Center button behind wheel mode switch" }
+buttons = ["BTN_TASK", "283", "KEY_PROG2"]
+action = { type = "key_combo", value = "Super", name = { it = "Panoramica / Launcher", en = "Overview / Launcher" } }
+
+[[controls]]
+id = "tilt_left"
+position = { x = 106, y = 82 }
+group = "wheel"
+icon = "arrow-left"
+name = { it = "Inclinazione Rotella Sinistra", en = "Wheel Tilt Left" }
+description = { it = "Spinta orizzontale rotellina verso sinistra", en = "Horizontal scroll wheel tilt to the left" }
+horizontal_wheel = "left"
+action = { type = "key_combo", value = "Ctrl+Page_Up", name = { it = "Scheda Precedente", en = "Previous Tab" } }
+
+[[controls]]
+id = "tilt_right"
+position = { x = 162, y = 82 }
+group = "wheel"
+icon = "arrow-right"
+name = { it = "Inclinazione Rotella Destra", en = "Wheel Tilt Right" }
+description = { it = "Spinta orizzontale rotellina verso destra", en = "Horizontal scroll wheel tilt to the right" }
+horizontal_wheel = "right"
+action = { type = "key_combo", value = "Ctrl+Page_Down", name = { it = "Scheda Successiva", en = "Next Tab" } }
+
+[[controls]]
+id = "middle_click"
+position = { x = 134, y = 82 }
+group = "wheel"
+icon = "mouse"
+name = { it = "Click Rotellina Centrale", en = "Middle Wheel Click" }
+description = { it = "Pulsante 3 centrale della rotella", en = "Scroll wheel center click (Button 3)" }
+buttons = ["BTN_MIDDLE"]
+action = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+# ---------------------------------------------------------------------------
+# One-click presets
+# ---------------------------------------------------------------------------
+
+[[presets]]
+id = "gaming"
+label = { it = "Gaming (Macro DPI & Abilità)", en = "Gaming (DPI & Skill Macros)" }
+[presets.actions]
+g4_back = { type = "key_combo", value = "f", name = { it = "Azione / Melee", en = "Action / Melee" } }
+g5_forward = { type = "key_combo", value = "g", name = { it = "Granata / Abilità", en = "Grenade / Ability" } }
+g6_sniper = { type = "key_combo", value = "Shift", name = { it = "Mira Precisione / Trattieni Respiro", en = "Precision Aim / Hold Breath" } }
+g7_dpi_down = { type = "key_combo", value = "4", name = { it = "Kit Medico / Cura", en = "Medkit / Heal" } }
+g8_dpi_up = { type = "key_combo", value = "m", name = { it = "Mappa / Tattica", en = "Map / Tactics" } }
+g9_profile = { type = "key_combo", value = "Tab", name = { it = "Punteggio / Inventario", en = "Scoreboard / Inventory" } }
+tilt_left = { type = "key_combo", value = "z", name = { it = "Segnale Ping / Allarme", en = "Ping / Alert" } }
+tilt_right = { type = "key_combo", value = "x", name = { it = "Voce Push-To-Talk", en = "Push-To-Talk" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+[[presets]]
+id = "productivity"
+label = { it = "Produttività & Appunti", en = "Productivity & Clipboard" }
+[presets.actions]
+g4_back = { type = "key_combo", value = "Ctrl+c", name = { it = "Copia", en = "Copy" } }
+g5_forward = { type = "key_combo", value = "Ctrl+v", name = { it = "Incolla", en = "Paste" } }
+g6_sniper = { type = "key_combo", value = "Super+Space", name = { it = "Ricerca Rapida", en = "Quick Search" } }
+g7_dpi_down = { type = "key_combo", value = "Ctrl+z", name = { it = "Annulla", en = "Undo" } }
+g8_dpi_up = { type = "key_combo", value = "Ctrl+y", name = { it = "Ripristina", en = "Redo" } }
+g9_profile = { type = "key_combo", value = "Super", name = { it = "Panoramica / Launcher", en = "Overview / Launcher" } }
+tilt_left = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+tilt_right = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+[[presets]]
+id = "multimedia"
+label = { it = "Controlli Multimediali", en = "Media & Volume Controls" }
+[presets.actions]
+g4_back = { type = "media", value = "PreviousTrack", name = { it = "Brano Precedente", en = "Previous Track" } }
+g5_forward = { type = "media", value = "NextTrack", name = { it = "Brano Successivo", en = "Next Track" } }
+g6_sniper = { type = "media", value = "Mute", name = { it = "Muto Audio", en = "Mute Audio" } }
+g7_dpi_down = { type = "media", value = "VolumeDown", name = { it = "Volume Giù", en = "Volume Down" } }
+g8_dpi_up = { type = "media", value = "VolumeUp", name = { it = "Volume Su", en = "Volume Up" } }
+g9_profile = { type = "key_combo", value = "Ctrl+Shift+M", name = { it = "Muto Microfono", en = "Mute Microphone" } }
+tilt_left = { type = "media", value = "PreviousTrack", name = { it = "Traccia Precedente", en = "Previous Track" } }
+tilt_right = { type = "media", value = "NextTrack", name = { it = "Traccia Successiva", en = "Next Track" } }
+middle_click = { type = "media", value = "PlayPause", name = { it = "Play / Pausa", en = "Play / Pause" } }
+
+[[presets]]
+id = "browser"
+label = { it = "Navigazione Web & Schede", en = "Web & Tab Navigation" }
+[presets.actions]
+g4_back = { type = "key_combo", value = "Alt+Left", name = { it = "Pagina Indietro", en = "Previous Page" } }
+g5_forward = { type = "key_combo", value = "Alt+Right", name = { it = "Pagina Avanti", en = "Next Page" } }
+g6_sniper = { type = "key_combo", value = "Ctrl+w", name = { it = "Chiudi Scheda", en = "Close Tab" } }
+g7_dpi_down = { type = "key_combo", value = "Ctrl+-", name = "Zoom -" }
+g8_dpi_up = { type = "key_combo", value = "Ctrl+Plus", name = "Zoom +" }
+g9_profile = { type = "key_combo", value = "Ctrl+t", name = { it = "Nuova Scheda", en = "New Tab" } }
+tilt_left = { type = "key_combo", value = "Ctrl+Shift+Tab", name = { it = "Scheda Precedente", en = "Previous Tab" } }
+tilt_right = { type = "key_combo", value = "Ctrl+Tab", name = { it = "Scheda Successiva", en = "Next Tab" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }

@@ -1,14 +1,8 @@
-# Node & Distribution
-node_modules/
-dist/
-dist-arch/
+# Build
+/target/
+/dist/
 *.pkg.tar.zst
-.npm/
-
-# Rust / Cargo
-src-tauri/target/
 **/*.rs.bk
-Cargo.lock
 
 # System & Editor
 .DS_Store

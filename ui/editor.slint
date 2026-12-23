@@ -1,0 +1,192 @@
+// Finestra di dialogo per scegliere l'azione di un controllo.
+import { Button, ComboBox, LineEdit } from "std-widgets.slint";
+import { Choice, Editor, L, Theme } from "globals.slint";
+import { Body, Caption, InfoBar, Severity, Tile } from "components.slint";
+
+export component ActionEditor inherits Rectangle {
+    property <bool> recording;
+    property <string> held;
+    property <[string]> types: ["key_combo", "media", "mouse_button", "command", "passthrough", "disabled"];
+    property <[Choice]> choices: Editor.type == "media" ? Editor.media : Editor.type == "mouse_button" ? Editor.buttons : Editor.shortcuts;
+
+    pure function type-index() -> int {
+        return Editor.type == "key_combo" ? 0 : Editor.type == "media" ? 1 : Editor.type == "mouse_button" ? 2
+            : Editor.type == "command" ? 3 : Editor.type == "passthrough" ? 4 : 5;
+    }
+    pure function held-keys(control: bool, alt: bool, shift: bool, meta: bool) -> string {
+        return (meta ? "Super+" : "") + (control ? "Ctrl+" : "") + (alt ? "Alt+" : "") + (shift ? "Shift+" : "");
+    }
+    function choose(option: Choice) {
+        root.recording = false;
+        Editor.value = option.value;
+        Editor.name = option.label;
+        Editor.error = "";
+    }
+    function save() {
+        Editor.error = Editor.save(Editor.control-id, Editor.type, Editor.value, Editor.name);
+        if (Editor.error == "") { Editor.open = false; }
+    }
+
+    background: Theme.smoke;
+    TouchArea { }
+
+    keys := FocusScope {
+        init => { self.focus(); }
+        capture-key-pressed(event) => {
+            if (!root.recording) {
+                return reject;
+            }
+            if (event.text == Key.Escape) {
+                root.recording = false;
+                return accept;
+            }
+            root.held = root.held-keys(event.modifiers.control, event.modifiers.alt, event.modifiers.shift, event.modifiers.meta);
+            if (event.text == Key.Control || event.text == Key.ControlR || event.text == Key.Alt || event.text == Key.AltGr
+                || event.text == Key.Shift || event.text == Key.ShiftR || event.text == Key.Meta || event.text == Key.MetaR) {
+                return accept;
+            }
+            if (Editor.key-name(event.text) == "") {
+                Editor.error = L.t("Questo tasto non è supportato.", "This key is not supported.");
+                return accept;
+            }
+            Editor.value = root.held + Editor.key-name(event.text);
+            Editor.name = Editor.value;
+            Editor.error = "";
+            root.recording = false;
+            return accept;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                Editor.open = false;
+                return accept;
+            }
+            return reject;
+        }
+
+        Rectangle {
+            width: min(560px, root.width - 48px);
+            height: min(content.preferred-height, root.height - 32px);
+            background: Theme.flyout;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            drop-shadow-blur: 32px;
+            drop-shadow-offset-y: 12px;
+            drop-shadow-color: #00000059;
+            clip: true;
+
+            content := VerticalLayout {
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 14px;
+                    vertical-stretch: 1;
+                    alignment: start;
+                    Text { text: Editor.control-name; font-size: 20px; font-weight: 600; color: Theme.text; wrap: word-wrap; }
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        Body { text: L.t("Azione", "Action"); }
+                        ComboBox {
+                            model: [
+                                L.t("Scorciatoia da tastiera", "Keyboard shortcut"),
+                                L.t("Controllo multimediale", "Media control"),
+                                L.t("Pulsante del mouse", "Mouse button"),
+                                L.t("Comando", "Command"),
+                                L.t("Comportamento originale", "Original behavior"),
+                                L.t("Nessuna azione", "No action"),
+                            ];
+                            current-index: root.type-index();
+                            accessible-label: L.t("Azione", "Action");
+                            selected => {
+                                Editor.type = root.types[self.current-index];
+                                Editor.value = "";
+                                Editor.name = self.current-index >= 4 ? self.current-value : "";
+                                Editor.error = "";
+                                root.recording = false;
+                            }
+                        }
+                    }
+
+                    if Editor.type == "key_combo": VerticalLayout {
+                        spacing: 6px;
+                        Body { text: L.t("Combinazione", "Combination"); }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            LineEdit {
+                                horizontal-stretch: 1;
+                                text: root.recording ? root.held : Editor.value;
+                                read-only: root.recording;
+                                placeholder-text: root.recording ? L.t("Premi i tasti… (Esc per annullare)", "Press the keys… (Esc to cancel)") : "Ctrl+Shift+T";
+                                edited(text) => { Editor.value = text; Editor.name = text; }
+                                accessible-label: L.t("Combinazione", "Combination");
+                            }
+                            Button {
+                                text: root.recording ? L.t("Interrompi", "Stop") : L.t("Registra", "Record");
+                                clicked => {
+                                    root.held = "";
+                                    root.recording = !root.recording;
+                                    keys.focus();
+                                }
+                            }
+                        }
+                    }
+
+                    if Editor.type == "command": VerticalLayout {
+                        spacing: 6px;
+                        Body { text: L.t("Comando", "Command"); }
+                        LineEdit {
+                            text <=> Editor.value;
+                            placeholder-text: "playerctl play-pause";
+                            accessible-label: L.t("Comando", "Command");
+                        }
+                        Caption { text: L.t("Viene eseguito da sh con i tuoi privilegi.", "Runs through sh with your privileges."); }
+                    }
+
+                    if Editor.type == "key_combo" || Editor.type == "media" || Editor.type == "mouse_button": GridLayout {
+                        spacing: 8px;
+                        for option[i] in root.choices: Tile {
+                            row: floor(i / 3);
+                            col: mod(i, 3);
+                            horizontal-stretch: 1;
+                            min-width: 100px;
+                            text: option.label;
+                            detail: Editor.type == "key_combo" ? option.value : "";
+                            selected: Editor.value == option.value;
+                            clicked => { root.choose(option); }
+                        }
+                    }
+
+                    if Editor.type != "passthrough" && Editor.type != "disabled": VerticalLayout {
+                        spacing: 6px;
+                        Body { text: L.t("Nome (facoltativo)", "Name (optional)"); }
+                        LineEdit { text <=> Editor.name; accessible-label: L.t("Nome", "Name"); }
+                    }
+                    if Editor.error != "": InfoBar { severity: Severity.critical; message: Editor.error; }
+                }
+
+                // Barra dei pulsanti di una ContentDialog
+                Rectangle {
+                    background: Theme.base;
+                    vertical-stretch: 0;
+                    HorizontalLayout {
+                        padding: 24px;
+                        padding-top: 16px;
+                        padding-bottom: 16px;
+                        spacing: 8px;
+                        Button {
+                            text: L.t("Salva", "Save");
+                            primary: true;
+                            horizontal-stretch: 1;
+                            clicked => { root.save(); }
+                        }
+                        Button {
+                            text: L.t("Annulla", "Cancel");
+                            horizontal-stretch: 1;
+                            clicked => { Editor.open = false; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

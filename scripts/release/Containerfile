@@ -1,0 +1,21 @@
+# One binary for every format: the glibc of Ubuntu 22.04 lets it run on
+# older distributions too.
+FROM docker.io/library/rust:1-slim-bullseye AS rust
+
+FROM docker.io/library/ubuntu:22.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        gcc libc6-dev pkg-config libfontconfig-dev squashfs-tools curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# nFPM creates .deb, .rpm and .pkg.tar.zst; the AppImage runtime is prepended to a squashfs.
+RUN curl -fsSL -o /tmp/nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz \
+    && curl -fsSL -o /opt/appimage-runtime https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
+    && printf '%s  %s\n' \
+        494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15 /tmp/nfpm.tar.gz \
+        2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d /opt/appimage-runtime \
+        | sha256sum -c \
+    && tar -xzf /tmp/nfpm.tar.gz -C /usr/local/bin nfpm && rm /tmp/nfpm.tar.gz
+
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=rust /usr/local/cargo/bin /usr/local/cargo/bin
+ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH

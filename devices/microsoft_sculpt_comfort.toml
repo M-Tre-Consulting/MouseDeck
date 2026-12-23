@@ -1,0 +1,138 @@
+# Microsoft Sculpt Comfort Mouse. Format documented in docs/DEVICES.md
+#
+# The blue strip sends keyboard shortcuts rather than buttons, on a separate
+# "Keyboard" node: that is why `chord` and `tap` are used.
+id = "microsoft_sculpt_comfort"
+name = "Microsoft Sculpt Comfort Mouse"
+diagram = "sculpt"
+
+[match]
+vendor = "045e"
+products = ["07a2"]
+names = ["Sculpt Comfort"]
+node = "keyboard"
+# The mouse's keyboard node only emits gestures: everything else is discarded.
+swallow_other_keys = true
+
+[info]
+sensor = "Microsoft BlueTrack (1000 DPI)"
+switches = "Standard Microswitches"
+connection = "Bluetooth 3.0"
+battery = { it = "2x Batterie AA (Standard)", en = "2x AA batteries" }
+
+# Groups shown on the "Buttons and gestures" page.
+[groups]
+strip = { it = "Gesti Striscia Touch Blu", en = "Blue touch strip gestures" }
+wheel = { it = "Rotellina & Inclinazione (4 Direzioni)", en = "Scroll wheel & tilt (4 directions)" }
+
+# ---------------------------------------------------------------------------
+# Remappable controls
+# ---------------------------------------------------------------------------
+
+[[controls]]
+id = "swipe_up"
+position = { x = 47, y = 119 }
+group = "strip"
+icon = "arrow-up"
+name = { it = "Swipe Su (Striscia Touch)", en = "Swipe Up (Touch Strip)" }
+description = { it = "Gesto verso l'alto sulla striscia capacitiva blu", en = "Upward swipe gesture on blue capacitive strip" }
+chord = ["KEY_LEFTMETA", "KEY_BACKSPACE"]
+action = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+
+[[controls]]
+id = "swipe_down"
+position = { x = 47, y = 175 }
+group = "strip"
+icon = "arrow-down"
+name = { it = "Swipe Giù (Striscia Touch)", en = "Swipe Down (Touch Strip)" }
+description = { it = "Gesto verso il basso sulla striscia capacitiva blu", en = "Downward swipe gesture on blue capacitive strip" }
+chord = ["KEY_LEFTMETA", "KEY_TAB"]
+action = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+
+[[controls]]
+id = "windows_click"
+position = { x = 47, y = 147 }
+group = "strip"
+icon = "sparkles"
+name = { it = "Pulsante Windows Touch", en = "Windows Touch Button" }
+description = { it = "Clic capacitivo sulla striscia blu", en = "Capacitive tap on blue Windows strip" }
+tap = "KEY_LEFTMETA"
+action = { type = "key_combo", value = "Super", name = { it = "Panoramica Desktop / Launcher", en = "Desktop Overview / Launcher" } }
+
+[[controls]]
+id = "tilt_left"
+position = { x = 92, y = 84 }
+group = "wheel"
+icon = "arrow-left"
+name = { it = "Inclinazione Rotella Sinistra", en = "Wheel Tilt Left" }
+description = { it = "Spinta orizzontale rotellina verso sinistra", en = "Horizontal scroll wheel tilt to the left" }
+horizontal_wheel = "left"
+action = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro Browser", en = "Browser Back" } }
+
+[[controls]]
+id = "tilt_right"
+position = { x = 148, y = 84 }
+group = "wheel"
+icon = "arrow-right"
+name = { it = "Inclinazione Rotella Destra", en = "Wheel Tilt Right" }
+description = { it = "Spinta orizzontale rotellina verso destra", en = "Horizontal scroll wheel tilt to the right" }
+horizontal_wheel = "right"
+action = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti Browser", en = "Browser Forward" } }
+
+[[controls]]
+id = "middle_click"
+position = { x = 120, y = 84 }
+group = "wheel"
+icon = "mouse"
+name = { it = "Click Rotellina Centrale", en = "Middle Wheel Click" }
+description = { it = "Pulsante 3 centrale della rotella", en = "Scroll wheel center click (Button 3)" }
+buttons = ["BTN_MIDDLE"]
+action = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+# ---------------------------------------------------------------------------
+# One-click presets
+# ---------------------------------------------------------------------------
+
+[[presets]]
+id = "desktop_navigation"
+label = { it = "Navigazione Desktop & Workspace", en = "Desktop & Workspace Navigation" }
+[presets.actions]
+swipe_up = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+swipe_down = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+windows_click = { type = "key_combo", value = "Super", name = { it = "Panoramica / Launcher", en = "Overview / Launcher" } }
+tilt_left = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro", en = "Back" } }
+tilt_right = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti", en = "Forward" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+[[presets]]
+id = "productivity"
+label = { it = "Produttività & Appunti", en = "Productivity & Clipboard" }
+[presets.actions]
+swipe_up = { type = "key_combo", value = "Ctrl+c", name = { it = "Copia", en = "Copy" } }
+swipe_down = { type = "key_combo", value = "Ctrl+v", name = { it = "Incolla", en = "Paste" } }
+windows_click = { type = "key_combo", value = "Super+Space", name = { it = "Ricerca Rapida", en = "Quick Search" } }
+tilt_left = { type = "key_combo", value = "Ctrl+z", name = { it = "Annulla", en = "Undo" } }
+tilt_right = { type = "key_combo", value = "Ctrl+y", name = { it = "Ripristina", en = "Redo" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+[[presets]]
+id = "multimedia"
+label = { it = "Controlli Multimediali", en = "Media & Volume Controls" }
+[presets.actions]
+swipe_up = { type = "media", value = "VolumeUp", name = { it = "Alza Volume", en = "Volume Up" } }
+swipe_down = { type = "media", value = "VolumeDown", name = { it = "Abbassa Volume", en = "Volume Down" } }
+windows_click = { type = "media", value = "PlayPause", name = { it = "Play / Pausa", en = "Play / Pause" } }
+tilt_left = { type = "media", value = "PreviousTrack", name = { it = "Traccia Precedente", en = "Previous Track" } }
+tilt_right = { type = "media", value = "NextTrack", name = { it = "Traccia Successiva", en = "Next Track" } }
+middle_click = { type = "media", value = "Mute", name = { it = "Muto", en = "Mute" } }
+
+[[presets]]
+id = "browser"
+label = { it = "Navigazione Web & Schede", en = "Web & Tab Navigation" }
+[presets.actions]
+swipe_up = { type = "key_combo", value = "Ctrl+Tab", name = { it = "Scheda Successiva", en = "Next Tab" } }
+swipe_down = { type = "key_combo", value = "Ctrl+Shift+Tab", name = { it = "Scheda Precedente", en = "Previous Tab" } }
+windows_click = { type = "key_combo", value = "Ctrl+t", name = { it = "Nuova Scheda", en = "New Tab" } }
+tilt_left = { type = "key_combo", value = "Alt+Left", name = { it = "Pagina Indietro", en = "Previous Page" } }
+tilt_right = { type = "key_combo", value = "Alt+Right", name = { it = "Pagina Avanti", en = "Next Page" } }
+middle_click = { type = "key_combo", value = "Ctrl+w", name = { it = "Chiudi Scheda", en = "Close Tab" } }

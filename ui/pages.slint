@@ -1,0 +1,419 @@
+import { AboutSlint, Button, ComboBox, LineEdit, ProgressIndicator, Switch } from "std-widgets.slint";
+import { App, Editor, Icons, L, Theme } from "globals.slint";
+import {
+    ActionLabel, Body, Caption, Card, ControlCard, Icon, InfoBar, Page, SectionTitle, SettingsCard, Severity,
+    StatusBadge, Tile
+} from "components.slint";
+import { MouseDiagram } from "diagram.slint";
+
+component DevicePicker inherits ComboBox {
+    width: 260px;
+    model: App.definitions;
+    current-index <=> App.definition-index;
+    selected => { App.select-definition(self.current-index); }
+    accessible-label: L.t("Modello del mouse", "Mouse model");
+}
+
+export component OverviewPage inherits Page {
+    title: L.t("Panoramica", "Overview");
+
+    if !App.permissions-ok: InfoBar {
+        severity: Severity.caution;
+        title: L.t("Permessi mancanti", "Missing permissions");
+        message: L.t("Finché non li configuri, MouseDeck non può intercettare i tasti del mouse.",
+            "Until you set them up, MouseDeck cannot intercept the mouse buttons.");
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: App.busy ? L.t("Attendi…", "Please wait…") : L.t("Configura", "Set up");
+                primary: true;
+                enabled: !App.busy;
+                clicked => { App.install-permissions(); }
+            }
+        }
+    }
+
+    Card {
+        HorizontalLayout {
+            padding: 24px;
+            spacing: 32px;
+            VerticalLayout {
+                alignment: center;
+                MouseDiagram { scale: 0.8; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 16px;
+                VerticalLayout {
+                    spacing: 8px;
+                    Text { text: App.device-name; font-size: 20px; font-weight: 600; color: Theme.text; wrap: word-wrap; }
+                    HorizontalLayout {
+                        alignment: start;
+                        StatusBadge {
+                            ok: App.connected;
+                            neutral: !App.connected;
+                            text: App.connected ? L.t("Connesso", "Connected") : L.t("Non connesso", "Not connected");
+                        }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 8px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { source: @image-url("icons/battery.svg"); }
+                        Body {
+                            text: App.battery >= 0 ? L.t("Batteria", "Battery") + " \{App.battery}%" : App.battery-text;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    if App.battery >= 0: ProgressIndicator { progress: App.battery / 100; }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    Button {
+                        text: L.t("Configura tasti", "Configure buttons");
+                        primary: true;
+                        clicked => { App.page = 1; }
+                    }
+                    Button {
+                        text: L.t("Riconnetti", "Reconnect");
+                        enabled: App.connected && !App.busy;
+                        clicked => { App.reconnect(); }
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsCard {
+        icon: @image-url("icons/mouse.svg");
+        title: L.t("Modello", "Model");
+        description: L.t("Cambiandolo si riparte dalle azioni predefinite.", "Changing it restarts from the default actions.");
+        DevicePicker { }
+    }
+
+    Rectangle { height: 8px; }
+    SectionTitle { text: L.t("Dettagli", "Details"); }
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            for row in App.specs: HorizontalLayout {
+                spacing: 16px;
+                Caption { text: row.label; width: 170px; font-size: 13px; }
+                Body { text: row.value; font-size: 13px; horizontal-stretch: 1; }
+            }
+        }
+    }
+}
+
+export component RemapPage inherits Page {
+    title: L.t("Pulsanti e gesti", "Buttons and gestures");
+    subtitle: App.definition-name;
+
+    Card {
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 32px;
+            alignment: center;
+            MouseDiagram {
+                scale: 0.9;
+                interactive: true;
+                activated(control) => { Editor.edit(control); }
+            }
+            VerticalLayout {
+                alignment: center;
+                width: 250px;
+                spacing: 6px;
+                if App.hovered-control == "": Body { text: L.t("Scegli un tasto", "Pick a button"); font-size: 20px; font-weight: 600; }
+                if App.hovered-control == "": Caption {
+                    text: L.t("Fai clic su un punto del disegno, o su una voce dell'elenco, per cambiarne l'azione.",
+                        "Click a spot on the drawing, or an item in the list, to change its action.");
+                    font-size: 13px;
+                }
+                for control in App.controls: VerticalLayout {
+                    if App.hovered-control == control.id: VerticalLayout {
+                        spacing: 6px;
+                        Body { text: control.name; font-size: 20px; font-weight: 600; }
+                        Caption { text: control.description; font-size: 13px; }
+                        HorizontalLayout {
+                            alignment: start;
+                            padding-top: 6px;
+                            ActionLabel { control: control; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    for group in App.groups: VerticalLayout {
+        padding-top: 12px;
+        spacing: 4px;
+        SectionTitle { text: group.title; }
+        Rectangle { height: 2px; }
+        for control in group.controls: ControlCard {
+            control: control;
+            icon-source: Icons.get(control.icon);
+            clicked => { Editor.edit(control); }
+        }
+    }
+
+    Rectangle { height: 8px; }
+    SectionTitle { text: L.t("Preset", "Presets"); }
+    SettingsCard {
+        icon: @image-url("icons/sparkles.svg");
+        title: L.t("Carica un preset", "Load a preset");
+        description: L.t("Sostituisce tutte le azioni attuali.", "Replaces all current actions.");
+        HorizontalLayout {
+            spacing: 8px;
+            ComboBox {
+                width: 250px;
+                model: App.presets;
+                current-index <=> App.preset-index;
+                accessible-label: L.t("Preset", "Preset");
+            }
+            Button {
+                text: L.t("Applica", "Apply");
+                clicked => { App.apply-preset(App.preset-index); }
+            }
+        }
+    }
+}
+
+export component TestPage inherits Page {
+    title: L.t("Prova dal vivo", "Live test");
+    subtitle: L.t("Premi i tasti del mouse: il controllo attivato si illumina.",
+        "Press the mouse buttons: the control you trigger lights up.");
+
+    HorizontalLayout {
+        spacing: 8px;
+        Card {
+            horizontal-stretch: 0;
+            VerticalLayout {
+                padding: 24px;
+                alignment: center;
+                MouseDiagram { scale: 0.85; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            Card {
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 6px;
+                    Caption { text: L.t("Ultimo evento", "Last event"); }
+                    Body {
+                        text: App.last-event.time == "" ? L.t("Nessuno", "None") : App.last-event.control;
+                        font-size: 20px;
+                        font-weight: 600;
+                    }
+                    if App.last-event.time != "": Caption { text: App.last-event.action + "  •  " + App.last-event.time; }
+                }
+            }
+            Card {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    alignment: start;
+                    Caption { text: L.t("Esegui un'azione senza usare il mouse", "Run an action without the mouse"); }
+                    for control in App.controls: Tile {
+                        text: control.name;
+                        clicked => { App.simulate(control.id); }
+                    }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        padding-top: 8px;
+        SectionTitle { text: L.t("Cronologia", "History"); vertical-alignment: center; horizontal-stretch: 1; }
+        Button {
+            text: L.t("Svuota", "Clear");
+            enabled: App.history.length > 0;
+            clicked => { App.clear-history(); }
+        }
+    }
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            if App.history.length == 0: Caption { text: L.t("Gli eventi compariranno qui.", "Events will appear here."); }
+            for event in App.history: HorizontalLayout {
+                spacing: 16px;
+                Caption { text: event.time; width: 64px; }
+                Body { text: event.control; font-size: 13px; horizontal-stretch: 1; }
+                Caption { text: event.action; }
+            }
+        }
+    }
+}
+
+export component SettingsPage inherits Page {
+    property <bool> confirm-restore;
+    title: L.t("Impostazioni", "Settings");
+
+    SectionTitle { text: L.t("Aspetto e avvio", "Appearance and startup"); }
+    SettingsCard {
+        icon: @image-url("icons/language.svg");
+        title: L.t("Lingua", "Language");
+        ComboBox {
+            width: 160px;
+            model: ["Italiano", "English"];
+            current-index: L.italian ? 0 : 1;
+            selected => { App.set-language(self.current-index == 0); }
+            accessible-label: L.t("Lingua", "Language");
+        }
+    }
+    SettingsCard {
+        icon: @image-url("icons/theme.svg");
+        title: L.t("Tema", "Theme");
+        ComboBox {
+            width: 160px;
+            model: [L.t("Sistema", "System"), L.t("Chiaro", "Light"), L.t("Scuro", "Dark")];
+            current-index: Theme.preference;
+            selected => { App.set-theme(self.current-index); }
+            accessible-label: L.t("Tema", "Theme");
+        }
+    }
+    SettingsCard {
+        icon: @image-url("icons/power.svg");
+        title: L.t("Apri all'accesso", "Open at login");
+        description: L.t("Si avvia ridotto nella barra di sistema.", "Starts minimized to the system tray.");
+        Switch {
+            checked <=> App.autostart;
+            toggled => { App.set-autostart(self.checked); }
+            accessible-label: L.t("Apri all'accesso", "Open at login");
+        }
+    }
+
+    Rectangle { height: 8px; }
+    SectionTitle { text: L.t("Permessi", "Permissions"); }
+    if App.result-text != "": InfoBar {
+        severity: App.result-ok ? Severity.success : Severity.critical;
+        message: App.result-text;
+    }
+    SettingsCard {
+        icon: @image-url("icons/keyboard.svg");
+        title: L.t("Invio di tasti e clic", "Sending keys and clicks");
+        description: "/dev/uinput";
+        StatusBadge {
+            ok: App.uinput-ok;
+            text: App.uinput-ok ? L.t("Consentito", "Allowed") : L.t("Non consentito", "Not allowed");
+        }
+    }
+    SettingsCard {
+        icon: @image-url("icons/mouse.svg");
+        title: L.t("Lettura del mouse", "Reading the mouse");
+        description: "/dev/input/event*";
+        StatusBadge {
+            ok: App.nodes-ok;
+            text: App.nodes-ok ? L.t("Consentita", "Allowed") : L.t("Non consentita", "Not allowed");
+        }
+    }
+    SettingsCard {
+        icon: @image-url("icons/archive.svg");
+        title: L.t("Copia di ripristino", "Restore point");
+        description: App.backup-exists ? App.backup-time
+            : L.t("Creata automaticamente prima di modificare il sistema.", "Created automatically before changing the system.");
+        StatusBadge {
+            ok: App.backup-exists;
+            neutral: !App.backup-exists;
+            text: App.backup-exists ? L.t("Presente", "Available") : L.t("Assente", "None");
+        }
+    }
+    SettingsCard {
+        icon: @image-url("icons/shield.svg");
+        title: L.t("Regole di accesso (udev)", "Access rules (udev)");
+        description: L.t("Richiede la password di amministratore. Ripetilo dopo aver aggiunto un mouse.",
+            "Requires the administrator password. Repeat after adding a mouse.");
+        HorizontalLayout {
+            spacing: 8px;
+            if App.backup-exists || App.rules-installed: Button {
+                text: L.t("Rimuovi", "Remove");
+                enabled: !App.busy;
+                clicked => { root.confirm-restore = true; }
+            }
+            Button {
+                text: App.busy ? L.t("Attendi…", "Please wait…")
+                    : App.permissions-ok ? L.t("Aggiorna", "Update") : L.t("Configura", "Set up");
+                primary: !App.permissions-ok;
+                enabled: !App.busy;
+                clicked => { App.install-permissions(); }
+            }
+        }
+    }
+    if root.confirm-restore: InfoBar {
+        severity: Severity.critical;
+        title: L.t("Rimuovere le regole di accesso?", "Remove the access rules?");
+        message: L.t("Il sistema torna allo stato precedente e MouseDeck non potrà più intercettare il mouse.",
+            "The system returns to its previous state and MouseDeck can no longer intercept the mouse.");
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 8px;
+                Button { text: L.t("Annulla", "Cancel"); clicked => { root.confirm-restore = false; } }
+                Button {
+                    text: L.t("Rimuovi", "Remove");
+                    clicked => {
+                        root.confirm-restore = false;
+                        App.restore-permissions();
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle { height: 8px; }
+    SectionTitle { text: L.t("File dei dispositivi", "Device files"); }
+    SettingsCard {
+        icon: @image-url("icons/folder.svg");
+        title: "~/.config/mousedeck/devices";
+        description: L.t("Aggiungi o modifica un mouse con un file di testo. Guida ed esempi sono nella cartella builtin.",
+            "Add or change a mouse with a text file. The guide and examples are in the builtin folder.");
+        Button { text: L.t("Apri cartella", "Open folder"); clicked => { App.open-devices-folder(); } }
+    }
+    for error in App.file-errors: InfoBar {
+        severity: Severity.caution;
+        title: error.file + L.t(" è stato ignorato", " was ignored");
+        message: error.message;
+    }
+    Card {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            for file in App.device-files: HorizontalLayout {
+                spacing: 16px;
+                Body { text: file.name; font-size: 13px; horizontal-stretch: 1; }
+                Caption { text: file.source == "" ? L.t("incluso", "bundled") : file.source; }
+            }
+        }
+    }
+
+    Rectangle { height: 8px; }
+    SectionTitle { text: L.t("Informazioni", "About"); }
+    Card {
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 16px;
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("../packaging/icons/mousedeck_128.png"); width: 48px; height: 48px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                spacing: 2px;
+                Body { text: "MouseDeck " + App.version; font-weight: 600; }
+                Caption { text: L.t("Licenza MIT. Icone Fluent System Icons di Microsoft.", "MIT license. Fluent System Icons by Microsoft."); }
+            }
+            AboutSlint { width: 150px; height: 96px; }
+        }
+    }
+}

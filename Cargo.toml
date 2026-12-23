@@ -1,0 +1,27 @@
+[package]
+name = "mousedeck"
+version = "1.1.0"
+description = "Linux mouse dashboard and remapper"
+authors = ["M-Tre Consulting"]
+license = "MIT"
+repository = "https://github.com/M-Tre-Consulting/MouseDeck"
+edition = "2021"
+rust-version = "1.95"
+
+[dependencies]
+chrono = { version = "0.4.45", features = ["clock"] }
+dirs = "6.0.0"
+evdev = "0.13.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+slint = "1.19.1"
+toml = "1"
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+strip = true

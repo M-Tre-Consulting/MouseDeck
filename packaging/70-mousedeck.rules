@@ -1,0 +1,35 @@
+# MouseDeck - udev rules for supported mice and uinput
+# Generated with: mousedeck --print-udev-rules
+
+# logitech_g502_x
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c547", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4099", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c099", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c08b", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*G502*", TAG+="uaccess", MODE="0660", GROUP="input"
+
+# logitech_mx_anywhere_2s
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="406a", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b01a", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*Anywhere 2S*", TAG+="uaccess", MODE="0660", GROUP="input"
+
+# logitech_mx_anywhere_3
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4090", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4096", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b025", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b037", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b038", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*Anywhere 3*", TAG+="uaccess", MODE="0660", GROUP="input"
+
+# logitech_mx_master_3
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4082", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b023", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b034", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*MX Master 3*", TAG+="uaccess", MODE="0660", GROUP="input"
+
+# microsoft_sculpt_comfort
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{id/vendor}=="045e", ATTRS{id/product}=="07a2", TAG+="uaccess", MODE="0660", GROUP="input"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*Sculpt Comfort*", TAG+="uaccess", MODE="0660", GROUP="input"
+
+# Accesso a uinput per emettere tasti e click virtuali
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess", MODE="0660", GROUP="input"

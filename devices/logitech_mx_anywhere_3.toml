@@ -1,0 +1,118 @@
+# Logitech MX Anywhere 3 / 3S. Format documented in docs/DEVICES.md
+id = "logitech_mx_anywhere_3"
+name = "Logitech MX Anywhere 3"
+diagram = "mx_anywhere_3"
+
+[match]
+vendor = "046d"
+# 4090 = Unifying receiver, b025 = Bluetooth, b037/b038 = 3S Bluetooth
+products = ["4090", "4096", "b025", "b037", "b038"]
+names = ["Anywhere 3"]
+
+[info]
+sensor = "Logitech Darkfield (200 – 4.000 DPI, 3S: 8.000 DPI)"
+connection = "Bluetooth LE / Unifying / Logi Bolt"
+battery = { it = "Batteria ricaricabile Li-Po", en = "Rechargeable Li-Po battery" }
+
+# Groups shown on the "Buttons and gestures" page.
+[groups]
+thumb = { it = "Pulsanti Laterali Pollice (Avanti / Indietro)", en = "Thumb side buttons (Forward / Back)" }
+wheel = { it = "Rotella MagSpeed & Scroll Orizzontale", en = "MagSpeed wheel & horizontal scroll" }
+
+# ---------------------------------------------------------------------------
+# Remappable controls
+# ---------------------------------------------------------------------------
+
+[[controls]]
+id = "forward"
+position = { x = 38, y = 116 }
+group = "thumb"
+icon = "arrow-right"
+name = { it = "Pulsante Laterale Avanti", en = "Side Forward Button" }
+description = { it = "Tasto pollice superiore (default: Cronologia Avanti)", en = "Upper thumb button (default: Browser Forward)" }
+buttons = ["BTN_EXTRA"]
+action = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti Browser / App", en = "Forward (Browser / App)" } }
+
+[[controls]]
+id = "back"
+position = { x = 37, y = 147 }
+group = "thumb"
+icon = "arrow-left"
+name = { it = "Pulsante Laterale Indietro", en = "Side Back Button" }
+description = { it = "Tasto pollice inferiore (default: Cronologia Indietro)", en = "Lower thumb button (default: Browser Back)" }
+buttons = ["BTN_SIDE"]
+action = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro Browser / App", en = "Back (Browser / App)" } }
+
+[[controls]]
+id = "tilt_left"
+position = { x = 91, y = 66 }
+group = "wheel"
+icon = "arrow-left"
+name = { it = "Scroll Orizzontale a Sinistra", en = "Horizontal Scroll Left" }
+description = { it = "Tieni premuto un tasto laterale e ruota la rotella", en = "Hold a side button and turn the wheel" }
+horizontal_wheel = "left"
+action = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+
+[[controls]]
+id = "tilt_right"
+position = { x = 149, y = 66 }
+group = "wheel"
+icon = "arrow-right"
+name = { it = "Scroll Orizzontale a Destra", en = "Horizontal Scroll Right" }
+description = { it = "Tieni premuto un tasto laterale e ruota la rotella", en = "Hold a side button and turn the wheel" }
+horizontal_wheel = "right"
+action = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+
+[[controls]]
+id = "middle_click"
+position = { x = 120, y = 66 }
+group = "wheel"
+icon = "mouse"
+name = { it = "Click Rotellina Centrale", en = "Middle Wheel Click" }
+description = { it = "Pulsante 3 centrale della rotella", en = "Scroll wheel center click (Button 3)" }
+buttons = ["BTN_MIDDLE"]
+action = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }
+
+# ---------------------------------------------------------------------------
+# One-click presets
+# ---------------------------------------------------------------------------
+
+[[presets]]
+id = "desktop_navigation"
+label = { it = "Navigazione Desktop & Workspace", en = "Desktop & Workspace Navigation" }
+[presets.actions]
+back = { type = "key_combo", value = "Alt+Left", name = { it = "Indietro", en = "Back" } }
+forward = { type = "key_combo", value = "Alt+Right", name = { it = "Avanti", en = "Forward" } }
+tilt_left = { type = "key_combo", value = "Super+Page_Up", name = { it = "Workspace Precedente", en = "Previous Workspace" } }
+tilt_right = { type = "key_combo", value = "Super+Page_Down", name = { it = "Workspace Successivo", en = "Next Workspace" } }
+middle_click = { type = "key_combo", value = "Super", name = { it = "Panoramica / Launcher", en = "Overview / Launcher" } }
+
+[[presets]]
+id = "productivity"
+label = { it = "Produttività & Appunti", en = "Productivity & Clipboard" }
+[presets.actions]
+back = { type = "key_combo", value = "Ctrl+c", name = { it = "Copia", en = "Copy" } }
+forward = { type = "key_combo", value = "Ctrl+v", name = { it = "Incolla", en = "Paste" } }
+tilt_left = { type = "key_combo", value = "Ctrl+z", name = { it = "Annulla", en = "Undo" } }
+tilt_right = { type = "key_combo", value = "Ctrl+y", name = { it = "Ripristina", en = "Redo" } }
+middle_click = { type = "key_combo", value = "Super+Space", name = { it = "Ricerca Rapida", en = "Quick Search" } }
+
+[[presets]]
+id = "multimedia"
+label = { it = "Controlli Multimediali", en = "Media & Volume Controls" }
+[presets.actions]
+back = { type = "media", value = "PreviousTrack", name = { it = "Traccia Precedente", en = "Previous Track" } }
+forward = { type = "media", value = "NextTrack", name = { it = "Traccia Successiva", en = "Next Track" } }
+tilt_left = { type = "media", value = "VolumeDown", name = { it = "Volume Giù", en = "Volume Down" } }
+tilt_right = { type = "media", value = "VolumeUp", name = { it = "Volume Su", en = "Volume Up" } }
+middle_click = { type = "media", value = "PlayPause", name = { it = "Play / Pausa", en = "Play / Pause" } }
+
+[[presets]]
+id = "browser"
+label = { it = "Navigazione Web & Schede", en = "Web & Tab Navigation" }
+[presets.actions]
+back = { type = "key_combo", value = "Alt+Left", name = { it = "Pagina Indietro", en = "Previous Page" } }
+forward = { type = "key_combo", value = "Alt+Right", name = { it = "Pagina Avanti", en = "Next Page" } }
+tilt_left = { type = "key_combo", value = "Ctrl+Shift+Tab", name = { it = "Scheda Precedente", en = "Previous Tab" } }
+tilt_right = { type = "key_combo", value = "Ctrl+Tab", name = { it = "Scheda Successiva", en = "Next Tab" } }
+middle_click = { type = "mouse_button", value = "BTN_MIDDLE", name = { it = "Click Centrale", en = "Middle Click" } }

@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
 # =============================================================================
-# MouseDeck - Setup e Ripristino Permessi di Sistema Linux
+# MouseDeck - Linux system permissions: setup and restore
 # =============================================================================
-# Gestisce l'installazione, il backup dello stato originario e il ripristino /
-# disinstallazione pulita delle regole udev e dei moduli kernel.
+# Installs the udev rules and kernel module configuration, backs up the original
+# state, and restores it.
 #
-# Uso:
-#   sudo ./setup-permissions.sh install   (default: installa e crea backup)
-#   sudo ./setup-permissions.sh restore   (ripristina lo stato originario del sistema)
-#   sudo ./setup-permissions.sh status    (mostra lo stato corrente)
+# Usage:
+#   sudo ./setup-permissions.sh install   (default: install and create a backup)
+#   sudo ./setup-permissions.sh restore   (restore the original state of the system)
+#   sudo ./setup-permissions.sh status    (show the current state)
 # =============================================================================
 
 set -e
 
 ACTION="${1:-install}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Richiedi privilegi di root se non presenti (solo per install o restore)
+# Ask for root privileges if missing (install and restore only)
 if [ "$ACTION" != "status" ] && [ "$EUID" -ne 0 ]; then
-    echo "Questo script richiede privilegi di amministratore per configurare udev."
+    echo "This script needs administrator privileges to configure udev."
     if command -v pkexec >/dev/null 2>&1; then
         exec pkexec bash "$0" "$@"
     else
@@ -25,7 +26,7 @@ if [ "$ACTION" != "status" ] && [ "$EUID" -ne 0 ]; then
     fi
 fi
 
-# Rileva l'utente chiamante originario (anche se eseguito con sudo o pkexec)
+# Find the user who started the script (also through sudo or pkexec)
 if [ -n "$PKEXEC_UID" ]; then
     TARGET_USER=$(id -un "$PKEXEC_UID" 2>/dev/null || true)
 elif [ -n "$SUDO_USER" ]; then
@@ -53,37 +54,37 @@ OLD_RULE_FILE="/etc/udev/rules.d/70-sculpt-comfort.rules"
 OLD_MODULE_FILE="/etc/modules-load.d/sculptflow-uinput.conf"
 
 do_install() {
-    echo "=== [MouseDeck] Installazione Permessi & Creazione Backup ==="
+    echo "=== [MouseDeck] Installing permissions and creating a backup ==="
     mkdir -p "$BACKUP_DIR"
 
-    # 1. Verifica appartenenza pregressa al gruppo input
+    # 1. Check whether the user was already in the input group
     USER_WAS_IN_INPUT="false"
     if [ -n "$TARGET_USER" ] && id -nG "$TARGET_USER" 2>/dev/null | grep -qw "input"; then
         USER_WAS_IN_INPUT="true"
     fi
 
-    # 2. Backup di regole udev preesistenti non create da MouseDeck
+    # 2. Back up existing udev rules not created by MouseDeck
     BACKED_UP_RULES=""
     if [ -f "$RULE_FILE" ] && ! grep -q "MouseDeck" "$RULE_FILE" 2>/dev/null; then
-        echo "-> Eseguo il backup della regola udev preesistente..."
+        echo "-> Backing up the existing udev rules..."
         cp "$RULE_FILE" "${BACKUP_DIR}/70-mousedeck.rules.orig"
         BACKED_UP_RULES="${BACKUP_DIR}/70-mousedeck.rules.orig"
     fi
 
-    # 3. Backup configurazione moduli preesistente
+    # 3. Back up the existing module configuration
     BACKED_UP_MODULES=""
     if [ -f "$MODULE_FILE" ] && ! grep -q "uinput" "$MODULE_FILE" 2>/dev/null; then
-        echo "-> Eseguo il backup della configurazione moduli preesistente..."
+        echo "-> Backing up the existing module configuration..."
         cp "$MODULE_FILE" "${BACKUP_DIR}/mousedeck-uinput.conf.orig"
         BACKED_UP_MODULES="${BACKUP_DIR}/mousedeck-uinput.conf.orig"
     fi
 
-    # 4. Rimuovi eventuali vecchie regole con il vecchio nome SculptFlow
+    # 4. Remove old rules that use the former name SculptFlow
     rm -f "$OLD_RULE_FILE" "$OLD_MODULE_FILE"
 
     TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
-    # 5. Scrivi manifest JSON di backup
+    # 5. Write the JSON backup manifest
     cat << EOF > "$MANIFEST_FILE"
 {
   "timestamp": "$TIMESTAMP",
@@ -96,55 +97,30 @@ do_install() {
 }
 EOF
 
-    # 6. Scrivi la nuova regola udev MouseDeck
-    echo "-> Configurazione regola udev in $RULE_FILE..."
-    cat << 'RULE' > "$RULE_FILE"
-# -------------------------------------------------------------------------
-# MouseDeck - Hardware Input & Virtual uinput Rules
-# -------------------------------------------------------------------------
+    # 6. Write the MouseDeck udev rules
+    echo "-> Writing the udev rules to $RULE_FILE..."
+    # Generated from the files in devices/. For mice added by the user in
+    # ~/.config/mousedeck/devices/ use the setup in the app.
+    install -m 0644 "$SCRIPT_DIR/packaging/70-mousedeck.rules" "$RULE_FILE"
 
-# Accesso in lettura/cattura al mouse Microsoft Sculpt Comfort (045e:07a2)
-SUBSYSTEM=="input", ATTRS{id/vendor}=="045e", ATTRS{id/product}=="07a2", TAG+="uaccess", MODE="0660"
-KERNEL=="event*", ATTRS{id/vendor}=="045e", ATTRS{id/product}=="07a2", TAG+="uaccess", MODE="0660"
-KERNEL=="event*", ATTRS{name}=="Microsoft Sculpt Comfort Mouse*", TAG+="uaccess", MODE="0660"
-
-# Accesso in lettura/cattura a Logitech G502 / G502 X Series (046d:c547, 046d:4099, 046d:c099, 046d:c08b)
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c547", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4099", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c099", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="c08b", TAG+="uaccess", MODE="0660"
-KERNEL=="event*", ATTRS{name}=="*G502*", TAG+="uaccess", MODE="0660"
-
-# Accesso in lettura/cattura a Logitech MX Anywhere Series (046d:406a, 046d:4069, 046d:4090, 046d:4096, 046d:b025)
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="406a", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4069", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4090", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="4096", TAG+="uaccess", MODE="0660"
-SUBSYSTEM=="input", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="b025", TAG+="uaccess", MODE="0660"
-KERNEL=="event*", ATTRS{name}=="*Anywhere*", TAG+="uaccess", MODE="0660"
-
-# Accesso al modulo uinput per l'emissione di tasti e click virtuali
-KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput", MODE="0660"
-RULE
-
-    # 7. Modulo kernel uinput
-    echo "-> Caricamento modulo kernel uinput..."
+    # 7. uinput kernel module
+    echo "-> Loading the uinput kernel module..."
     modprobe uinput 2>/dev/null || true
 
     if [ -d /etc/modules-load.d ]; then
         echo "uinput" > "$MODULE_FILE"
     fi
 
-    # 8. Assegnazione gruppo input all'utente
+    # 8. Add the user to the input group
     if [ -n "$TARGET_USER" ] && id "$TARGET_USER" &>/dev/null; then
         if getent group input >/dev/null; then
-            echo "-> Aggiunta utente '$TARGET_USER' al gruppo 'input'..."
+            echo "-> Adding user '$TARGET_USER' to the 'input' group..."
             usermod -aG input "$TARGET_USER" || true
         fi
     fi
 
-    # 9. Ricarica udev
-    echo "-> Ricarica sottosistema udev..."
+    # 9. Reload udev
+    echo "-> Reloading udev..."
     udevadm control --reload-rules
     udevadm trigger --subsystem-match=input || true
     udevadm trigger --subsystem-match=misc || true
@@ -157,7 +133,7 @@ RULE
         fi
     fi
 
-    # 10. Copia mirror manifest nella home dell'utente per lettura senza root
+    # 10. Copy the manifest to the user's home, readable without root
     if [ -n "$TARGET_USER" ] && [ -d "$TARGET_HOME" ]; then
         mkdir -p "$USER_BACKUP_DIR"
         cp "$MANIFEST_FILE" "$USER_MANIFEST_FILE"
@@ -165,12 +141,12 @@ RULE
     fi
 
     echo ""
-    echo "✅ Installazione e backup completati con successo!"
-    echo "Manifest salvato in: $MANIFEST_FILE"
+    echo "✅ Installation and backup complete."
+    echo "Manifest saved in: $MANIFEST_FILE"
 }
 
 do_restore() {
-    echo "=== [MouseDeck] Ripristino Permessi & Disinstallazione Pulita ==="
+    echo "=== [MouseDeck] Restoring permissions ==="
 
     MANIFEST=""
     if [ -f "$MANIFEST_FILE" ]; then
@@ -181,33 +157,33 @@ do_restore() {
 
     USER_WAS_IN_INPUT="true"
     if [ -n "$MANIFEST" ]; then
-        echo "-> Trovato manifest di backup: $MANIFEST"
+        echo "-> Found backup manifest: $MANIFEST"
         if grep -q '"user_was_in_input_group": false' "$MANIFEST" 2>/dev/null; then
             USER_WAS_IN_INPUT="false"
         fi
     fi
 
-    # 1. Ripristina o elimina regola udev
+    # 1. Restore or delete the udev rules
     if [ -f "${BACKUP_DIR}/70-mousedeck.rules.orig" ]; then
-        echo "-> Ripristino della regola udev originaria..."
+        echo "-> Restoring the original udev rules..."
         cp "${BACKUP_DIR}/70-mousedeck.rules.orig" "$RULE_FILE"
     else
-        echo "-> Rimozione regola udev MouseDeck ($RULE_FILE)..."
+        echo "-> Removing the MouseDeck udev rules ($RULE_FILE)..."
         rm -f "$RULE_FILE" "$OLD_RULE_FILE"
     fi
 
-    # 2. Ripristina o elimina moduli-load
+    # 2. Restore or delete the module configuration
     if [ -f "${BACKUP_DIR}/mousedeck-uinput.conf.orig" ]; then
-        echo "-> Ripristino configurazione moduli originaria..."
+        echo "-> Restoring the original module configuration..."
         cp "${BACKUP_DIR}/mousedeck-uinput.conf.orig" "$MODULE_FILE"
     else
-        echo "-> Rimozione configurazione moduli MouseDeck ($MODULE_FILE)..."
+        echo "-> Removing the MouseDeck module configuration ($MODULE_FILE)..."
         rm -f "$MODULE_FILE" "$OLD_MODULE_FILE"
     fi
 
-    # 3. Ripristina gruppo utente solo se aggiunto da MouseDeck
+    # 3. Leave the input group only if MouseDeck added the user
     if [ "$USER_WAS_IN_INPUT" = "false" ] && [ -n "$TARGET_USER" ]; then
-        echo "-> Rimozione utente '$TARGET_USER' dal gruppo 'input'..."
+        echo "-> Removing user '$TARGET_USER' from the 'input' group..."
         gpasswd -d "$TARGET_USER" input 2>/dev/null || true
     fi
 
@@ -215,34 +191,34 @@ do_restore() {
         setfacl -x u:"$TARGET_USER" /dev/uinput 2>/dev/null || true
     fi
 
-    # 4. Ricarica udev
-    echo "-> Ricarica regole udev..."
+    # 4. Reload udev
+    echo "-> Reloading the udev rules..."
     udevadm control --reload-rules
     udevadm trigger --subsystem-match=input || true
     udevadm trigger --subsystem-match=misc || true
 
-    # 5. Rimuovi file di backup
-    echo "-> Pulizia file temporanei di backup..."
+    # 5. Delete the backup files
+    echo "-> Cleaning up the backup files..."
     rm -rf "$BACKUP_DIR"
     rm -rf "$USER_BACKUP_DIR"
 
     echo ""
-    echo "✅ Ripristino completato con successo! Il sistema è tornato al suo stato originale."
+    echo "✅ Restore complete. The system is back to its original state."
 }
 
 do_status() {
-    echo "=== Stato Permessi MouseDeck ==="
+    echo "=== MouseDeck permissions ==="
     if [ -f "$RULE_FILE" ]; then
-        echo "Regola udev: Presente ($RULE_FILE)"
+        echo "udev rules: present ($RULE_FILE)"
     else
-        echo "Regola udev: Non presente"
+        echo "udev rules: not present"
     fi
 
     if [ -f "$MANIFEST_FILE" ] || [ -f "$USER_MANIFEST_FILE" ]; then
-        echo "Backup: Presente"
+        echo "Backup: present"
         [ -f "$MANIFEST_FILE" ] && cat "$MANIFEST_FILE"
     else
-        echo "Backup: Nessun backup attivo"
+        echo "Backup: none"
     fi
 }
 
@@ -257,8 +233,8 @@ case "$ACTION" in
         do_status
         ;;
     *)
-        echo "Azione non riconosciuta: $ACTION"
-        echo "Uso: $0 [install|restore|status]"
+        echo "Unknown action: $ACTION"
+        echo "Usage: $0 [install|restore|status]"
         exit 1
         ;;
 esac

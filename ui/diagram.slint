@@ -1,0 +1,57 @@
+// Disegno del mouse. I punti attivi vengono dal campo `position` dei file dei
+// dispositivi, in un sistema di coordinate 240 x 310.
+import { App, ControlRow, Icons, Mice, Theme } from "globals.slint";
+import { Icon } from "components.slint";
+
+export component MouseDiagram inherits Rectangle {
+    in property <float> scale: 1;
+    in property <bool> interactive: false;
+    callback activated(ControlRow);
+    width: 240px * scale;
+    height: 310px * scale;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: App.has-photo ? App.photo : Mice.get(App.diagram);
+        image-fit: contain;
+        accessible-role: image;
+        accessible-label: App.definition-name;
+    }
+
+    for control in App.controls: spot := Rectangle {
+        property <bool> lit: App.active-control == control.id
+            || (root.interactive && App.hovered-control == control.id);
+        visible: control.has-position;
+        x: control.x * root.scale * 1px - self.width / 2;
+        y: control.y * root.scale * 1px - self.height / 2;
+        width: 20px;
+        height: 20px;
+
+        Rectangle {
+            width: spot.lit ? 25px : 20px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: spot.lit ? Theme.accent : #ffffff; // i mouse sono scuri in entrambi i temi
+            border-width: 1px;
+            border-color: spot.lit ? Theme.on-accent : #00000080;
+            animate width, background { duration: Theme.fast; easing: ease-out; }
+            Icon {
+                size: 12px;
+                source: Icons.get(control.icon);
+                colorize: spot.lit ? Theme.on-accent : #1b1b1b;
+            }
+        }
+        if root.interactive: TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.activated(control); }
+            changed has-hover => {
+                if (self.has-hover) {
+                    App.hovered-control = control.id;
+                } else if (App.hovered-control == control.id) {
+                    App.hovered-control = "";
+                }
+            }
+        }
+    }
+}
